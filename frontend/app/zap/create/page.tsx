@@ -2,10 +2,9 @@
 
 import { BACKEND_URL } from "@/app/config";
 import { Appbar } from "@/components/Appbar";
-import Footer from "@/components/Footer";
+
 import { Input } from "@/components/Input";
 import { ZapCell } from "@/components/ZapCell";
-import { LinkButton } from "@/components/buttons/LinkButton";
 import { PrimaryButton } from "@/components/buttons/PrimaryButton";
 import axios from "axios";
 import { useRouter } from "next/navigation";
@@ -31,6 +30,7 @@ function useAvailableActionsAndTriggers() {
 
 export default function() {
     const router = useRouter();
+
     const { availableActions, availableTriggers } = useAvailableActionsAndTriggers();
     const [selectedTrigger, setSelectedTrigger] = useState<{
         id: string;
@@ -49,8 +49,13 @@ export default function() {
         <Appbar />
         <div className="flex justify-end bg-slate-200 p-4">
             <PrimaryButton onClick={async () => {
+            const token = localStorage.getItem("token")
+                console.log("toekn in create zap" , token)
                 if (!selectedTrigger?.id) {
                     return;
+                }
+                if(!token){
+                    return ;
                 }
 
                 const response = await axios.post(`${BACKEND_URL}/api/v1/zap`, {
@@ -62,7 +67,7 @@ export default function() {
                     }))
                 }, {
                     headers: {
-                        Authorization: localStorage.getItem("token")
+                        Authorization:token
                     }
                 })
                 
@@ -76,8 +81,8 @@ export default function() {
                     setSelectedModalIndex(1);
                 }} name={selectedTrigger?.name ? selectedTrigger.name : "Trigger"} index={1} />
             </div>
-            <div className="w-full pt-2 pb-2">
-                {selectedActions.map((action, index) => <div key={action.index} className="pt-2 flex justify-center"> <ZapCell onClick={() => {
+            <div className="w-full  pb-4">
+                {selectedActions.map((action, index) => <div key={action.index} className="pt-4 flex justify-center"> <ZapCell onClick={() => {
                     setSelectedModalIndex(action.index);
                 }} name={action.availableActionName ? action.availableActionName : "Action"} index={action.index} /> </div>)}
             </div>
@@ -96,7 +101,10 @@ export default function() {
                 </div>
             </div>
         </div>
-        {selectedModalIndex && <Modal availableItems={selectedModalIndex === 1 ? availableTriggers : availableActions} onSelect={(props: null | { name: string; id: string; metadata: any; }) => {
+
+        {selectedModalIndex && 
+        <Modal availableItems={selectedModalIndex === 1 ? availableTriggers : availableActions} onSelect={(props: null | 
+            { name: string; id: string; metadata: any; }) => {
             if (props === null) {
                 setSelectedModalIndex(null);
                 return;
@@ -120,7 +128,7 @@ export default function() {
             }
             setSelectedModalIndex(null);
         }} index={selectedModalIndex} />}
-        <Footer/>
+   
     </div>
 }
 
@@ -139,6 +147,7 @@ function Modal({ index, onSelect, availableItems }: { index: number, onSelect: (
                     <div className="text-xl">
                         Select {index === 1 ? "Trigger" : "Action"}
                     </div>
+
                     <button onClick={() => {
                         onSelect(null);
                     }} type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center" data-modal-hide="default-modal">
@@ -147,6 +156,7 @@ function Modal({ index, onSelect, availableItems }: { index: number, onSelect: (
                         </svg>
                         <span className="sr-only">Close modal</span>
                     </button>
+
                 </div>
                 <div className="p-4 md:p-5 space-y-4">
                     {step === 1 && selectedAction?.id === "email" && <EmailSelector setMetadata={(metadata) => {

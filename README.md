@@ -2,7 +2,7 @@
 ##  Getting started locally
 
 # Clone the repo
-git clone https://github.com/daljeet2001/Axon.git
+git clone https://github.com/daljeet2001/Zapier-clone.git
 
 # Install dependencies
 - cd primary-backend

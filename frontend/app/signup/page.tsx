@@ -1,6 +1,6 @@
 "use client";
 import { Appbar } from "@/components/Appbar";
-import { CheckFeature } from "@/components/CheckFeature";
+
 import { Input } from "@/components/Input";
 import { PrimaryButton } from "@/components/buttons/PrimaryButton";
 import axios from "axios";
@@ -15,26 +15,12 @@ export default function Signup() {
   const [password, setPassword] = useState("");
 
   return (
-    <div>
-      {/* <Appbar /> */}
-      <div className="flex justify-center px-4">
-        <div className="flex flex-col md:flex-row pt-8 max-w-5xl w-full gap-8">
-          {/* Left: Features */}
-          <div className="flex-1 w-full md:w-1/2 pt-10">
-            <div className="font-semibold text-3xl pb-4">
-              Join millions worldwide who automate their work using Axon.
-            </div>
-            <div className="pb-4 pt-4">
-              <CheckFeature label={"Easy setup, no coding required"} />
-            </div>
-            <div className="pb-4">
-              <CheckFeature label={"Free forever for core features"} />
-            </div>
-            <CheckFeature label={"14-day trial of premium features & apps"} />
-          </div>
+
+      <div className="flex justify-center items-center px-4 h-screen w-screen">
+      
 
           {/* Right: Signup Form */}
-          <div className="flex-1 w-full md:w-1/2 p-6 border rounded">
+          <div className="w-[300px] md:w-1/2 p-6 border rounded">
             <Input
               label={"Name"}
               onChange={(e) => setName(e.target.value)}
@@ -70,7 +56,7 @@ export default function Signup() {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+
+
   );
 }

@@ -8,6 +8,8 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const config_1 = require("./config");
 function authMiddleware(req, res, next) {
     const token = req.headers.authorization;
+    // const NewToken = token.split(" ")[1]
+    // console.log("token is",token)
     try {
         const payload = jsonwebtoken_1.default.verify(token, config_1.JWT_PASSWORD);
         // @ts-ignore

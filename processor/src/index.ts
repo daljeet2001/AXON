@@ -4,26 +4,26 @@ dotenv.config();
 import express from 'express';
 import { PrismaClient } from "@prisma/client";
 import { Kafka } from "kafkajs";
-import fs from 'fs';
-import path from 'path';
+
 
 const app = express();
 const PORT = process.env.PORT || 3005;
-const TOPIC_NAME = "axon";
+const TOPIC_NAME = "zapier";
 
 const client = new PrismaClient();
 
 const kafka = new Kafka({
   clientId: 'outbox-processor',
-  brokers: [process.env.KAFKA_BROKER_URL!],
-  ssl: {
-    ca: [fs.readFileSync(path.resolve(__dirname, './kafka/kaafka-ca.pem'), 'utf-8')],
-  },
-  sasl: {
-    mechanism: 'plain',
-    username: process.env.KAFKA_USERNAME!,
-    password: process.env.KAFKA_PASSWORD!,
-  },
+  // brokers: [process.env.KAFKA_BROKER_URL!],
+  brokers:["localhost:9092"]
+  // ssl: {
+  //   ca: [fs.readFileSync(path.resolve(__dirname, './kafka/kaafka-ca.pem'), 'utf-8')],
+  // },
+  // sasl: {
+  //   mechanism: 'plain',
+  //   username: process.env.KAFKA_USERNAME!,
+  //   password: process.env.KAFKA_PASSWORD!,
+  // },
 });
 
 

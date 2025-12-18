@@ -1,3 +1,4 @@
+import "dotenv/config"
 import express from "express";
 import { userRouter } from "./router/user";
 import { zapRouter } from "./router/zap";

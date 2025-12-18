@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { BACKEND_URL, HOOKS_URL } from "../config";
 import { LinkButton } from "@/components/buttons/LinkButton";
 import { useRouter } from "next/navigation";
-import Footer from "@/components/Footer";
+
 
 interface Zap {
     id: string;
@@ -82,7 +82,7 @@ export default function ZapsPage() {
                     </div>
                 )}
             </main>
-            <Footer />
+      
         </div>
     );
 }
@@ -97,7 +97,7 @@ function ZapTable({ zaps }: { zaps: Zap[] }) {
                 <div className="flex-1">ID</div>
                 <div className="flex-1">Created at</div>
                 <div className="flex-1">Webhook URL</div>
-                <div className="flex-1">Go</div>
+                {/* <div className="flex-1">Go</div> */}
             </div>
 
             {zaps.map((z) => (
@@ -118,15 +118,15 @@ function ZapTable({ zaps }: { zaps: Zap[] }) {
 
                     <div className="flex-1 hidden sm:block">{z.id}</div>
 
-                    <div className="flex-1 text-sm text-gray-600">Nov 13, 2023</div>
+                    <div className="flex-1 text-sm text-gray-600">Nov 13, 2025</div>
 
                     <div className="flex-1 hidden sm:block text-sm break-all">
                         {`${HOOKS_URL}/hooks/catch/${z.userId}/${z.id}`}
                     </div>
 
-                    <div className="flex-1 pointer-events-none opacity-50">
+                    {/* <div className="flex-1 pointer-events-none opacity-50">
                         <LinkButton onClick={() => router.push("/zap/" + z.id)}>Go</LinkButton>
-                    </div>
+                    </div> */}
                 </div>
             ))}
         </div>

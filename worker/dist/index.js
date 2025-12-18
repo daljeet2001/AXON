@@ -18,24 +18,22 @@ const client_1 = require("@prisma/client");
 const kafkajs_1 = require("kafkajs");
 const parser_1 = require("./parser");
 const email_1 = require("./email");
-const fs_1 = __importDefault(require("fs"));
-const path_1 = __importDefault(require("path"));
 const app = (0, express_1.default)();
 const PORT = process.env.PORT || 3006;
 const prismaClient = new client_1.PrismaClient();
-const TOPIC_NAME = "axon";
-console.log("broker:", process.env.KAFKA_BROKER_URL);
+const TOPIC_NAME = "zapier";
+// console.log("broker:", process.env.KAFKA_BROKER_URL);
 const kafka = new kafkajs_1.Kafka({
     clientId: 'outbox-processor',
-    brokers: [process.env.KAFKA_BROKER_URL],
-    ssl: {
-        ca: [fs_1.default.readFileSync(path_1.default.resolve(__dirname, './kafka/kaafka-ca.pem'), 'utf-8')],
-    },
-    sasl: {
-        mechanism: 'plain',
-        username: process.env.KAFKA_USERNAME,
-        password: process.env.KAFKA_PASSWORD,
-    },
+    brokers: ["localhost:9092"],
+    // ssl: {
+    //   ca: [fs.readFileSync(path.resolve(__dirname, './kafka/kaafka-ca.pem'), 'utf-8')],
+    // },
+    // sasl: {
+    //   mechanism: 'plain',
+    //   username: process.env.KAFKA_USERNAME!,
+    //   password: process.env.KAFKA_PASSWORD!,
+    // },
 });
 function main() {
     return __awaiter(this, void 0, void 0, function* () {
@@ -53,74 +51,82 @@ function main() {
                     offset: message.offset,
                     value: (_b = message.value) === null || _b === void 0 ? void 0 : _b.toString(),
                 });
-                if (!((_c = message.value) === null || _c === void 0 ? void 0 : _c.toString())) {
-                    return;
-                }
-                const parsedValue = JSON.parse((_d = message.value) === null || _d === void 0 ? void 0 : _d.toString());
-                const zapRunId = parsedValue.zapRunId;
-                const stage = parsedValue.stage;
-                const zapRunDetails = yield prismaClient.zapRun.findFirst({
-                    where: {
-                        id: zapRunId
-                    },
-                    include: {
-                        zap: {
-                            include: {
-                                actions: {
-                                    include: {
-                                        type: true
+                try {
+                    if (!((_c = message.value) === null || _c === void 0 ? void 0 : _c.toString())) {
+                        return;
+                    }
+                    // console.log("message worker got from kafka is",message.value)
+                    const parsedValue = JSON.parse((_d = message.value) === null || _d === void 0 ? void 0 : _d.toString());
+                    const zapRunId = parsedValue.zapRunId;
+                    const stage = parsedValue.stage;
+                    const zapRunDetails = yield prismaClient.zapRun.findFirst({
+                        where: {
+                            id: zapRunId
+                        },
+                        include: {
+                            zap: {
+                                include: {
+                                    actions: {
+                                        include: {
+                                            type: true
+                                        }
                                     }
                                 }
-                            }
-                        },
-                    }
-                });
-                const currentAction = zapRunDetails === null || zapRunDetails === void 0 ? void 0 : zapRunDetails.zap.actions.find(x => x.sortingOrder === stage);
-                if (!currentAction) {
-                    console.log("Current action not found?");
-                    return;
-                }
-                const zapRunMetadata = zapRunDetails === null || zapRunDetails === void 0 ? void 0 : zapRunDetails.metadata;
-                console.log('zaprunmetadata', zapRunMetadata);
-                if (currentAction.type.id === "email") {
-                    const body = (0, parser_1.parse)((_e = currentAction.metadata) === null || _e === void 0 ? void 0 : _e.body, zapRunMetadata);
-                    // console.log("body", body);
-                    const to = (0, parser_1.parse)((_f = currentAction.metadata) === null || _f === void 0 ? void 0 : _f.email, zapRunMetadata);
-                    // console.log("to", to);
-                    console.log(`Sending out email to ${to} body is ${body}`);
-                    yield (0, email_1.sendEmail)(to, body);
-                    console.log("sending email");
-                }
-                if (currentAction.type.id === "send-sol") {
-                    const amount = (0, parser_1.parse)((_g = currentAction.metadata) === null || _g === void 0 ? void 0 : _g.amount, zapRunMetadata);
-                    const address = (0, parser_1.parse)((_h = currentAction.metadata) === null || _h === void 0 ? void 0 : _h.address, zapRunMetadata);
-                    console.log(`Sending out SOL of ${amount} to address ${address}`);
-                    // await sendSol(address, amount);
-                    console.log("sending sol");
-                }
-                yield new Promise(r => setTimeout(r, 500));
-                const lastStage = (((_j = zapRunDetails === null || zapRunDetails === void 0 ? void 0 : zapRunDetails.zap.actions) === null || _j === void 0 ? void 0 : _j.length) || 1) - 1; // 1
-                // console.log(lastStage);
-                // console.log(stage);
-                if (lastStage !== stage) {
-                    console.log("pushing back to the queue");
-                    yield producer.send({
-                        topic: TOPIC_NAME,
-                        messages: [{
-                                value: JSON.stringify({
-                                    stage: stage + 1,
-                                    zapRunId
-                                })
-                            }]
+                            },
+                        }
                     });
+                    const currentAction = zapRunDetails === null || zapRunDetails === void 0 ? void 0 : zapRunDetails.zap.actions.find(x => x.sortingOrder === stage);
+                    if (!currentAction) {
+                        console.log("Current action not found?");
+                        return;
+                    }
+                    const zapRunMetadata = zapRunDetails === null || zapRunDetails === void 0 ? void 0 : zapRunDetails.metadata;
+                    console.log('zaprunmetadata', zapRunMetadata);
+                    if (currentAction.type.id === "email") {
+                        const body = (0, parser_1.parse)((_e = currentAction.metadata) === null || _e === void 0 ? void 0 : _e.body, zapRunMetadata);
+                        // console.log("body", body);
+                        const to = (0, parser_1.parse)((_f = currentAction.metadata) === null || _f === void 0 ? void 0 : _f.email, zapRunMetadata);
+                        // console.log("to", to);
+                        console.log(`Sending out email to ${to} body is ${body}`);
+                        yield (0, email_1.sendEmail)(to, body);
+                        console.log("sending email");
+                    }
+                    if (currentAction.type.id === "send-sol") {
+                        const amount = (0, parser_1.parse)((_g = currentAction.metadata) === null || _g === void 0 ? void 0 : _g.amount, zapRunMetadata);
+                        const address = (0, parser_1.parse)((_h = currentAction.metadata) === null || _h === void 0 ? void 0 : _h.address, zapRunMetadata);
+                        console.log(`Sending out SOL of ${amount} to address ${address}`);
+                        // await sendSol(address, amount);
+                        console.log("sending sol");
+                    }
+                    yield new Promise(r => setTimeout(r, 500));
+                    const lastStage = (((_j = zapRunDetails === null || zapRunDetails === void 0 ? void 0 : zapRunDetails.zap.actions) === null || _j === void 0 ? void 0 : _j.length) || 1) - 1; // 1
+                    // console.log(lastStage);
+                    // console.log(stage);
+                    if (lastStage !== stage) {
+                        console.log("pushing back to the queue");
+                        yield producer.send({
+                            topic: TOPIC_NAME,
+                            messages: [{
+                                    value: JSON.stringify({
+                                        stage: stage + 1,
+                                        zapRunId
+                                    })
+                                }]
+                        });
+                    }
+                    console.log("processing done");
                 }
-                console.log("processing done");
-                yield consumer.commitOffsets([{
-                        topic: TOPIC_NAME,
-                        partition: partition,
-                        offset: (parseInt(message.offset) + 1).toString() // 5
-                    }]);
-            }),
+                catch (err) {
+                    console.error("err", err);
+                }
+                finally {
+                    yield consumer.commitOffsets([{
+                            topic: TOPIC_NAME,
+                            partition: partition,
+                            offset: (parseInt(message.offset) + 1).toString() // 5
+                        }]);
+                }
+            })
         });
     });
 }

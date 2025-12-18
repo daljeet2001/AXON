@@ -4,7 +4,8 @@ import { JWT_PASSWORD } from "./config";
 
 export function authMiddleware (req: Request, res: Response, next: NextFunction) {
     const token = req.headers.authorization as unknown as string;
-    
+    // const NewToken = token.split(" ")[1]
+    // console.log("token is",token)
     try {
         const payload = jwt.verify(token, JWT_PASSWORD);
         // @ts-ignore

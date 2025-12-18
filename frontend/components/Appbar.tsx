@@ -22,11 +22,10 @@ export const Appbar = () => {
 
   return (
     <div className="flex flex-col sm:flex-row border-b justify-between items-center p-4 space-y-4 sm:space-y-0">
-      <div className="text-2xl font-extrabold">Axon</div>
+      <div className="text-2xl font-extrabold">Zapier Clone</div>
 
       <div className="flex flex-col sm:flex-row items-center gap-3">
-        <LinkButton onClick={() => {}}>Contact Sales</LinkButton>
-
+        
         {!isAuthenticated ? (
           <>
             <LinkButton onClick={() => router.push("/login")}>Login</LinkButton>

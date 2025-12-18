@@ -6,29 +6,28 @@ import { Kafka } from "kafkajs";
 import { parse } from "./parser";
 import { sendEmail } from "./email";
 import { sendSol } from "./solana";
-import fs from 'fs';
-import path from 'path';
+
 
 const app= express();
 const PORT = process.env.PORT || 3006;
 
 const prismaClient = new PrismaClient();
-const TOPIC_NAME = "axon"
-console.log("broker:", process.env.KAFKA_BROKER_URL);
+const TOPIC_NAME = "zapier"
+// console.log("broker:", process.env.KAFKA_BROKER_URL);
 
 
 
 const kafka = new Kafka({
   clientId: 'outbox-processor',
-  brokers: [process.env.KAFKA_BROKER_URL!],
-  ssl: {
-    ca: [fs.readFileSync(path.resolve(__dirname, './kafka/kaafka-ca.pem'), 'utf-8')],
-  },
-  sasl: {
-    mechanism: 'plain',
-    username: process.env.KAFKA_USERNAME!,
-    password: process.env.KAFKA_PASSWORD!,
-  },
+  brokers: ["localhost:9092"],
+  // ssl: {
+  //   ca: [fs.readFileSync(path.resolve(__dirname, './kafka/kaafka-ca.pem'), 'utf-8')],
+  // },
+  // sasl: {
+  //   mechanism: 'plain',
+  //   username: process.env.KAFKA_USERNAME!,
+  //   password: process.env.KAFKA_PASSWORD!,
+  // },
 });
 
 
@@ -48,9 +47,13 @@ async function main() {
             offset: message.offset,
             value: message.value?.toString(),
           })
-          if (!message.value?.toString()) {
+
+try{
+
+            if (!message.value?.toString()) {
             return;
           }
+          // console.log("message worker got from kafka is",message.value)
 
           const parsedValue = JSON.parse(message.value?.toString());
           const zapRunId = parsedValue.zapRunId;
@@ -76,6 +79,8 @@ async function main() {
 
           if (!currentAction) {
             console.log("Current action not found?");
+            
+            
             return;
           }
 
@@ -122,14 +127,19 @@ async function main() {
 
           console.log("processing done");
        
-          await consumer.commitOffsets([{
+      
+    
+
+}catch(err){
+  console.error("err",err)
+}finally{
+      await consumer.commitOffsets([{
             topic: TOPIC_NAME,
             partition: partition,
             offset: (parseInt(message.offset) + 1).toString() // 5
           }])
-        },
-      })
-
+}
+}})
 }
 
 app.get('/', (req, res) => {

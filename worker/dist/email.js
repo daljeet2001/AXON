@@ -15,20 +15,28 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendEmail = sendEmail;
 const nodemailer_1 = __importDefault(require("nodemailer"));
 const transport = nodemailer_1.default.createTransport({
-    host: process.env.BREVO_ENDPOINT,
+    host: process.env.BREVO_SERVER,
     port: 587,
     secure: false,
     auth: {
-        user: process.env.BREVO_USERNAME,
-        pass: process.env.BREVO_PASSWORD,
+        user: process.env.BREVO_LOGIN,
+        pass: process.env.BREVO_API_KEY,
     },
 });
+// const transporter = nodemailer.createTransport({
+//     host: 'smtp.ethereal.email',
+//     port: 587,
+//     auth: {
+//         user: 'camille.champlin@ethereal.email',
+//         pass: '9HMhQFACY5q9Ekmrbs'
+//     }
+// });
 function sendEmail(to, body) {
     return __awaiter(this, void 0, void 0, function* () {
         yield transport.sendMail({
             from: "singhdaljit25126@gmail.com",
             to,
-            subject: "Hello from Axon",
+            subject: "Hello from Zapier Clone",
             text: body
         });
     });
